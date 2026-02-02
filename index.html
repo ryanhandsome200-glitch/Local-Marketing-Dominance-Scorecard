@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Local Marketing Dominance Scorecard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      :root {
+        --bg: #020617;
+        --card-bg: #020617;
+        --card-border: rgba(148, 163, 184, 0.18);
+        --accent: #22c55e;
+        --accent-soft: rgba(34, 197, 94, 0.12);
+        --accent-strong: rgba(34, 197, 94, 0.7);
+        --danger: #fb7185;
+        --muted: #64748b;
+        --text: #e5e7eb;
+        --text-soft: #94a3b8;
+        --shadow-soft: 0 24px 60px rgba(15, 23, 42, 0.8);
+        --radius-lg: 24px;
+        --radius-md: 14px;
+        --radius-pill: 999px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif;
+        background: radial-gradient(circle at top, #0f172a 0, #020617 55%, #000 100%);
+        color: var(--text);
+      }
+
+      .page {
+        min-height: 100vh;
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        padding: 32px 20px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .page-gradient {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(circle at top left, rgba(56, 189, 248, 0.14), transparent 55%),
+          radial-gradient(circle at top right, rgba(34, 197, 94, 0.16), transparent 60%),
+          radial-gradient(circle at bottom, rgba(129, 140, 248, 0.12), transparent 65%);
+        mix-blend-mode: screen;
+        opacity: 0.7;
+      }
+
+      .shell {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .shell-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .app-title {
+        margin: 0 0 6px;
+        font-size: clamp(24px, 3vw, 32px);
+        letter-spacing: -0.05em;
+      }
+
+      .app-subtitle {
+        margin: 0;
+        color: var(--text-soft);
+        max-width: 640px;
+        font-size: 14px;
+      }
+
+      .badge {
+        padding: 6px 10px;
+        border-radius: var(--radius-pill);
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--text-soft);
+        background: radial-gradient(circle at top left, rgba(34, 197, 94, 0.15), rgba(15, 23, 42, 0.9));
+        backdrop-filter: blur(18px);
+      }
+
+      .progress {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .progress-label {
+        font-size: 13px;
+        color: var(--text-soft);
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        box-shadow: inset 0 0 0 1px rgba(30, 64, 175, 0.6);
+        overflow: hidden;
+      }
+
+      .progress-bar-fill {
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #22c55e, #4ade80, #a3e635);
+        transition: width 220ms ease-out;
+      }
+
+      .card {
+        border-radius: var(--radius-lg);
+        background: radial-gradient(circle at top left, rgba(15, 118, 110, 0.25), rgba(15, 23, 42, 0.98));
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        box-shadow: var(--shadow-soft);
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .card-header {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .question-title {
+        margin: 0;
+        font-size: clamp(18px, 2.2vw, 22px);
+      }
+
+      .question-help {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-soft);
+      }
+
+      .answers-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 10px;
+      }
+
+      .answer-card {
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        background: radial-gradient(circle at top left, rgba(148, 163, 184, 0.12), rgba(15, 23, 42, 0.96));
+        padding: 14px 14px;
+        text-align: left;
+        color: var(--text);
+        font-size: 14px;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        transition:
+          border-color 140ms ease,
+          background 140ms ease,
+          transform 120ms ease,
+          box-shadow 160ms ease;
+      }
+
+      .answer-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at top left, rgba(34, 197, 94, 0.14), transparent 60%);
+        opacity: 0;
+        transition: opacity 140ms ease;
+      }
+
+      .answer-card:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+        border-color: rgba(94, 234, 212, 0.7);
+      }
+
+      .answer-card:hover::before {
+        opacity: 1;
+      }
+
+      .answer-card.selected {
+        border-color: rgba(34, 197, 94, 0.9);
+        background: radial-gradient(circle at top left, rgba(34, 197, 94, 0.26), rgba(15, 23, 42, 0.98));
+        box-shadow: 0 18px 50px rgba(22, 163, 74, 0.65);
+      }
+
+      .card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--text-soft);
+      }
+
+      .card-footer-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .ghost-button,
+      .primary-button,
+      .secondary-button {
+        border-radius: var(--radius-pill);
+        padding: 8px 14px;
+        border: none;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .ghost-button {
+        background: rgba(15, 23, 42, 0.8);
+        color: var(--text-soft);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+      }
+
+      .ghost-button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+
+      .primary-button {
+        background: linear-gradient(135deg, #22c55e, #4ade80);
+        color: #022c22;
+        box-shadow: 0 18px 40px rgba(22, 163, 74, 0.65);
+      }
+
+      .primary-button:disabled {
+        opacity: 0.6;
+        cursor: default;
+        box-shadow: none;
+      }
+
+      .secondary-button {
+        background: rgba(15, 23, 42, 0.96);
+        color: var(--text);
+        border: 1px solid rgba(148, 163, 184, 0.6);
+      }
+
+      .secondary-button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+
+      .results-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2.4fr);
+        gap: 18px;
+      }
+
+      @media (max-width: 900px) {
+        .results-layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .results-main {
+        gap: 18px;
+      }
+
+      .results-header h2 {
+        margin: 0 0 6px;
+      }
+
+      .results-kicker {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-soft);
+      }
+
+      .results-score-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .score-pill,
+      .tier-pill {
+        border-radius: var(--radius-lg);
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        background: radial-gradient(circle at top left, rgba(34, 197, 94, 0.2), rgba(15, 23, 42, 0.96));
+        border: 1px solid rgba(34, 197, 94, 0.7);
+        min-width: 0;
+      }
+
+      .tier-pill {
+        background: radial-gradient(
+          circle at top left,
+          rgba(59, 130, 246, 0.24),
+          rgba(15, 23, 42, 0.96)
+        );
+        border-color: rgba(96, 165, 250, 0.9);
+      }
+
+      .score-label,
+      .tier-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: rgba(226, 232, 240, 0.72);
+      }
+
+      .score-value {
+        font-size: 26px;
+        font-weight: 700;
+      }
+
+      .tier-value {
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .insights {
+        padding-top: 6px;
+        border-top: 1px solid rgba(148, 163, 184, 0.4);
+      }
+
+      .insights h3 {
+        margin: 0 0 8px;
+        font-size: 14px;
+      }
+
+      .insights-list {
+        margin: 0;
+        padding-left: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--text-soft);
+      }
+
+      .results-footer {
+        padding-top: 4px;
+        border-top: 1px solid rgba(148, 163, 184, 0.35);
+      }
+
+      .lead-card {
+        gap: 16px;
+      }
+
+      .lead-copy {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-soft);
+      }
+
+      .lead-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .field-row {
+        display: flex;
+        gap: 10px;
+      }
+
+      @media (max-width: 640px) {
+        .shell {
+          gap: 16px;
+        }
+
+        .card {
+          padding: 16px 14px;
+        }
+
+        .answers-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .field-row {
+          flex-direction: column;
+        }
+      }
+
+      .field {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 13px;
+      }
+
+      .field label {
+        color: var(--text-soft);
+      }
+
+      .field input {
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.55);
+        background: rgba(15, 23, 42, 0.96);
+        padding: 7px 11px;
+        color: var(--text);
+        font-size: 13px;
+        outline: none;
+        transition:
+          border-color 120ms ease,
+          box-shadow 120ms ease,
+          background 120ms ease;
+      }
+
+      .field input::placeholder {
+        color: rgba(148, 163, 184, 0.7);
+      }
+
+      .field input:focus {
+        border-color: rgba(34, 197, 94, 0.9);
+        box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.7);
+        background: rgba(15, 23, 42, 1);
+      }
+
+      .lead-footnote {
+        margin: 4px 0 0;
+        font-size: 11px;
+        color: var(--text-soft);
+      }
+
+      .pdf-gate {
+        padding-top: 10px;
+        border-top: 1px dashed rgba(148, 163, 184, 0.55);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .pdf-gate-hint {
+        margin: 0;
+        font-size: 12px;
+        color: var(--text-soft);
+      }
+
+      .pdf-gate-success {
+        margin: 0;
+        font-size: 12px;
+        color: #4ade80;
+      }
+
+      .shell-main {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  </head>
+  <body>
+    <div class="page">
+      <div class="page-gradient"></div>
+      <main class="shell">
+        <header class="shell-header">
+          <div>
+            <h1 class="app-title">Local Marketing Dominance Scorecard</h1>
+            <p class="app-subtitle">
+              In 3 minutes, see exactly how your local marketing stacks up—and where the biggest
+              growth leaks are hiding.
+            </p>
+          </div>
+          <div class="badge">Standalone</div>
+        </header>
+        <div id="app-root" class="shell-main"></div>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        const QUESTIONS = [
+          {
+            id: 'online-presence',
+            title: 'How visible is your business online when someone searches locally?',
+            helpText: 'Think Google Maps, local keywords, and search results.',
+            options: [
+              { id: 'op1', label: 'Barely visible or not at all', points: 0, dimension: 'visibility' },
+              { id: 'op2', label: 'We show sometimes but not consistently', points: 5, dimension: 'visibility' },
+              { id: 'op3', label: 'We show up for most key searches', points: 8, dimension: 'visibility' },
+              { id: 'op4', label: 'We dominate local search results', points: 10, dimension: 'visibility' },
+            ],
+          },
+          {
+            id: 'reviews',
+            title: 'How strong are your online reviews and ratings?',
+            helpText: 'Consider Google, Yelp, Facebook, etc.',
+            options: [
+              { id: 'op1', label: 'Few reviews or mostly negative', points: 0, dimension: 'reputation' },
+              { id: 'op2', label: 'Some reviews, mixed sentiment', points: 5, dimension: 'reputation' },
+              { id: 'op3', label: 'Many reviews, mostly positive', points: 8, dimension: 'reputation' },
+              { id: 'op4', label: 'Hundreds of raving 5-star reviews', points: 10, dimension: 'reputation' },
+            ],
+          },
+          {
+            id: 'website',
+            title: 'How would you rate your website’s ability to turn visitors into leads?',
+            helpText: 'Clarity, offers, calls-to-action, and mobile experience.',
+            options: [
+              { id: 'op1', label: 'Outdated, confusing, or very slow', points: 0, dimension: 'conversion' },
+              { id: 'op2', label: 'Basic info only, few calls-to-action', points: 5, dimension: 'conversion' },
+              { id: 'op3', label: 'Modern with clear calls-to-action', points: 8, dimension: 'conversion' },
+              { id: 'op4', label: 'High-converting with clear offers and tracking', points: 10, dimension: 'conversion' },
+            ],
+          },
+          {
+            id: 'tracking',
+            title: 'How well do you track where your leads and customers come from?',
+            options: [
+              { id: 'op1', label: 'We don’t really track this', points: 0, dimension: 'conversion' },
+              { id: 'op2', label: 'We have some tracking but it’s inconsistent', points: 5, dimension: 'conversion' },
+              { id: 'op3', label: 'We track most main campaigns and channels', points: 8, dimension: 'conversion' },
+              { id: 'op4', label: 'We track everything and know our key metrics', points: 10, dimension: 'conversion' },
+            ],
+          },
+          {
+            id: 'follow-up',
+            title: 'What does your follow‑up process look like after a new lead comes in?',
+            options: [
+              { id: 'op1', label: 'Mostly manual and inconsistent', points: 0, dimension: 'retention' },
+              { id: 'op2', label: 'We follow up but often slowly', points: 5, dimension: 'retention' },
+              { id: 'op3', label: 'We have a defined follow‑up process', points: 8, dimension: 'retention' },
+              { id: 'op4', label: 'Automated, multi‑step follow‑up sequences', points: 10, dimension: 'retention' },
+            ],
+          },
+          {
+            id: 'email-list',
+            title: 'How are you using email or SMS to nurture local prospects?',
+            options: [
+              { id: 'op1', label: 'We don’t really use email or SMS', points: 0, dimension: 'retention' },
+              { id: 'op2', label: 'We send occasional blasts', points: 5, dimension: 'retention' },
+              { id: 'op3', label: 'We send regular value‑driven campaigns', points: 8, dimension: 'retention' },
+              { id: 'op4', label: 'We run segmented, behavior‑based automations', points: 10, dimension: 'retention' },
+            ],
+          },
+          {
+            id: 'ads',
+            title: 'How dialed‑in are your paid local ads (Google, Meta, etc.)?',
+            options: [
+              { id: 'op1', label: 'We don’t run any ads', points: 0, dimension: 'visibility' },
+              { id: 'op2', label: 'We’ve tried ads but not consistently', points: 5, dimension: 'visibility' },
+              { id: 'op3', label: 'We run ads with basic optimization', points: 8, dimension: 'visibility' },
+              { id: 'op4', label: 'We run highly optimized, always‑on campaigns', points: 10, dimension: 'visibility' },
+            ],
+          },
+          {
+            id: 'capacity',
+            title: 'If you doubled qualified leads next month, how ready is your business operationally?',
+            options: [
+              { id: 'op1', label: 'We would struggle to keep up', points: 0, dimension: 'retention' },
+              { id: 'op2', label: 'We could handle some, but not double', points: 5, dimension: 'retention' },
+              { id: 'op3', label: 'We could comfortably handle a big increase', points: 8, dimension: 'retention' },
+              { id: 'op4', label: 'We’re built to scale and would welcome it', points: 10, dimension: 'retention' },
+            ],
+          },
+        ];
+
+        let phase = 'quiz';
+        let currentIndex = 0;
+        const answers = {};
+        const leadForm = {
+          name: '',
+          email: '',
+          phone: '',
+          businessName: '',
+          city: '',
+        };
+        let leadSubmitted = false;
+        let submittingLead = false;
+
+        function computeScoreAndTier() {
+          const maxPerQuestion = 10;
+          const totalPossible = QUESTIONS.length * maxPerQuestion;
+          const selectedPoints = QUESTIONS.map((q) => {
+            const a = answers[q.id];
+            return a ? a.points : 0;
+          });
+          const total = selectedPoints.reduce((sum, p) => sum + p, 0);
+          const score = Math.round((total / totalPossible) * 100);
+          let tier;
+          if (score < 40) tier = 'Emerging';
+          else if (score < 70) tier = 'Contender';
+          else tier = 'Dominant';
+          return { score, tier };
+        }
+
+        function computeInsights(score, tier) {
+          const dimensionTotals = {
+            visibility: 0,
+            reputation: 0,
+            conversion: 0,
+            retention: 0,
+          };
+
+          Object.values(answers).forEach((answer) => {
+            if (!answer) return;
+            dimensionTotals[answer.dimension] += answer.points;
+          });
+
+          const messages = [];
+
+          if (tier === 'Emerging') {
+            messages.push(
+              'You have a solid foundation, but your local marketing isn’t yet working as a dependable growth engine.',
+            );
+          } else if (tier === 'Contender') {
+            messages.push(
+              'You are a real contender in your market, with clear opportunities to tighten your systems and stand out.',
+            );
+          } else {
+            messages.push(
+              'You are operating at a dominant level—your focus now is fine‑tuning and protecting your lead.',
+            );
+          }
+
+          const entries = Object.entries(dimensionTotals);
+          entries.sort((a, b) => a[1] - b[1]);
+          const weakest = entries.slice(0, 2).map((e) => e[0]);
+
+          weakest.forEach((dim) => {
+            if (dim === 'visibility') {
+              messages.push(
+                'Your local visibility is leaving money on the table. Strengthen your Google Business Profile, local SEO, and always‑on ads so you show up whenever buyers are searching.',
+              );
+            }
+            if (dim === 'reputation') {
+              messages.push(
+                'Your online reputation could work much harder for you. A steady review‑building system can dramatically lift conversion rates and trust.',
+              );
+            }
+            if (dim === 'conversion') {
+              messages.push(
+                'Your website and tracking need attention. Clarify your offers, tighten calls‑to‑action, and ensure every visit is measured so you know what is really working.',
+              );
+            }
+            if (dim === 'retention') {
+              messages.push(
+                'Follow‑up and retention are major growth leaks. A structured email/SMS nurture engine will help you convert more leads and increase repeat business.',
+              );
+            }
+          });
+
+          while (messages.length < 3) {
+            messages.push(
+              'Dial in one “hero” offer, one high‑converting landing page, and one dependable traffic source to create predictable local growth.',
+            );
+          }
+
+          return messages.slice(0, 5);
+        }
+
+        function isLeadFormValid() {
+          return (
+            leadForm.name.trim() &&
+            leadForm.email.trim() &&
+            leadForm.phone.trim() &&
+            leadForm.businessName.trim() &&
+            leadForm.city.trim()
+          );
+        }
+
+        function renderQuiz(root, state) {
+          const { totalQuestions, answeredCount, progressPct } = state;
+          const q = QUESTIONS[currentIndex];
+          const selectedId = answers[q.id] && answers[q.id].id;
+
+          root.innerHTML = `
+            <section class="progress">
+              <div class="progress-label">
+                Question ${currentIndex + 1} of ${totalQuestions}
+              </div>
+              <div class="progress-bar">
+                <div class="progress-bar-fill" style="width:${progressPct}%"></div>
+              </div>
+            </section>
+            <section class="card">
+              <div class="card-header">
+                <h2 class="question-title">${q.title}</h2>
+                ${
+                  q.helpText
+                    ? '<p class="question-help">' + q.helpText.replace(/</g, '&lt;') + '</p>'
+                    : ''
+                }
+              </div>
+              <div class="answers-grid">
+                ${q.options
+                  .map(
+                    (opt) => `
+                    <button
+                      class="answer-card ${selectedId === opt.id ? 'selected' : ''}"
+                      data-role="answer"
+                      data-question-id="${q.id}"
+                      data-option-id="${opt.id}"
+                      type="button"
+                    >
+                      <span class="answer-label">${opt.label}</span>
+                    </button>
+                  `,
+                  )
+                  .join('')}
+              </div>
+              <div class="card-footer">
+                <button
+                  type="button"
+                  class="ghost-button"
+                  data-role="prev"
+                  ${currentIndex === 0 ? 'disabled' : ''}
+                >
+                  Back
+                </button>
+                <div class="card-footer-meta">
+                  <span>${answeredCount}/${totalQuestions} answered</span>
+                </div>
+              </div>
+            </section>
+          `;
+
+          root.querySelectorAll('[data-role="answer"]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const qid = btn.getAttribute('data-question-id');
+              const oid = btn.getAttribute('data-option-id');
+              const question = QUESTIONS.find((qq) => qq.id === qid);
+              const option = question.options.find((oo) => oo.id === oid);
+              answers[qid] = option;
+              if (currentIndex + 1 < QUESTIONS.length) {
+                currentIndex += 1;
+                renderApp();
+              } else {
+                phase = 'results';
+                renderApp();
+              }
+            });
+          });
+
+          const prevBtn = root.querySelector('[data-role="prev"]');
+          if (prevBtn) {
+            prevBtn.addEventListener('click', () => {
+              if (currentIndex > 0) {
+                currentIndex -= 1;
+                renderApp();
+              }
+            });
+          }
+        }
+
+        function renderResults(root, score, tier, insights) {
+          root.innerHTML = `
+            <section class="results-layout">
+              <section class="card results-main">
+                <div class="results-header">
+                  <h2>Your Local Dominance Score</h2>
+                  <p class="results-kicker">
+                    Based on your answers, here&apos;s how your local marketing is performing today.
+                  </p>
+                </div>
+
+                <div class="results-score-row">
+                  <div class="score-pill">
+                    <span class="score-label">Dominance Score</span>
+                    <span class="score-value">${score}/100</span>
+                  </div>
+                  <div class="tier-pill">
+                    <span class="tier-label">Tier</span>
+                    <span class="tier-value">${tier}</span>
+                  </div>
+                </div>
+
+                <div class="insights">
+                  <h3>Fast diagnostic snapshot</h3>
+                  <ul class="insights-list">
+                    ${insights.map((m) => `<li>${m}</li>`).join('')}
+                  </ul>
+                </div>
+
+                <div class="card-footer results-footer">
+                  <button type="button" class="ghost-button" data-role="retake">
+                    Retake scorecard
+                  </button>
+                </div>
+              </section>
+
+              <section class="card lead-card">
+                <h3>Unlock your full “Dominance Playbook” PDF</h3>
+                <p class="lead-copy">
+                  Drop in your details below and we&apos;ll send you a personalized PDF that breaks
+                  down your score, key growth leaks, and the exact plays to move up a tier.
+                </p>
+
+                <form class="lead-form" data-role="lead-form">
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="name">Name</label>
+                      <input
+                        id="name"
+                        name="name"
+                        type="text"
+                        placeholder="Jane Doe"
+                        value="${leadForm.name}"
+                        required
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="email">Email</label>
+                      <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        placeholder="you@business.com"
+                        value="${leadForm.email}"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="phone">Phone</label>
+                      <input
+                        id="phone"
+                        name="phone"
+                        type="tel"
+                        placeholder="(555) 123‑4567"
+                        value="${leadForm.phone}"
+                        required
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="businessName">Business name</label>
+                      <input
+                        id="businessName"
+                        name="businessName"
+                        type="text"
+                        placeholder="Main Street Dental"
+                        value="${leadForm.businessName}"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="city">City</label>
+                    <input
+                      id="city"
+                      name="city"
+                      type="text"
+                      placeholder="Austin, TX"
+                      value="${leadForm.city}"
+                      required
+                    />
+                  </div>
+
+                  <p class="lead-footnote">
+                    By submitting, you agree to receive helpful marketing insights and occasional
+                    offers. No spam—unsubscribe anytime.
+                  </p>
+
+                  <button
+                    type="submit"
+                    class="primary-button"
+                    data-role="lead-submit"
+                    ${!isLeadFormValid() || submittingLead ? 'disabled' : ''}
+                  >
+                    ${submittingLead ? 'Sending…' : 'Send me my playbook'}
+                  </button>
+                </form>
+
+                <div class="pdf-gate">
+                  <button
+                    type="button"
+                    class="secondary-button"
+                    data-role="download-pdf"
+                    ${!leadSubmitted ? 'disabled' : ''}
+                  >
+                    Download PDF report
+                  </button>
+                  ${
+                    !leadSubmitted
+                      ? '<p class="pdf-gate-hint">Complete the form above to unlock your PDF.</p>'
+                      : '<p class="pdf-gate-success">Your details are in—click above to download your playbook.</p>'
+                  }
+                </div>
+              </section>
+            </section>
+          `;
+
+          const retakeBtn = root.querySelector('[data-role="retake"]');
+          if (retakeBtn) {
+            retakeBtn.addEventListener('click', () => {
+              phase = 'quiz';
+              currentIndex = 0;
+              Object.keys(answers).forEach((k) => delete answers[k]);
+              leadForm.name = '';
+              leadForm.email = '';
+              leadForm.phone = '';
+              leadForm.businessName = '';
+              leadForm.city = '';
+              leadSubmitted = false;
+              submittingLead = false;
+              renderApp();
+            });
+          }
+
+          const form = root.querySelector('[data-role="lead-form"]');
+          if (form) {
+            form.addEventListener('input', (e) => {
+              const t = e.target;
+              if (!t.name) return;
+              if (t.name in leadForm) {
+                leadForm[t.name] = t.value;
+              }
+            });
+
+            form.addEventListener('submit', async (e) => {
+              e.preventDefault();
+              if (!isLeadFormValid() || submittingLead) return;
+              submittingLead = true;
+              renderApp();
+
+              const payload = {
+                email: leadForm.email,
+                first_name: leadForm.name,
+                fields: {
+                  phone: leadForm.phone,
+                  business_name: leadForm.businessName,
+                  city: leadForm.city,
+                  dominance_score: score,
+                  tier: tier,
+                },
+                api_key: 'YOUR_CONVERTKIT_PUBLIC_API_KEY',
+              };
+
+              const url = 'https://api.convertkit.com/v3/forms/YOUR_FORM_ID/subscribe';
+
+              try {
+                if (url.includes('YOUR_FORM_ID')) {
+                  console.log('Lead payload (configure ConvertKit to enable real sends):', payload);
+                  await new Promise((resolve) => setTimeout(resolve, 600));
+                } else {
+                  await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                  });
+                }
+                leadSubmitted = true;
+              } catch (err) {
+                console.error('Failed to submit lead', err);
+                alert('Something went wrong sending your details. Please try again.');
+              } finally {
+                submittingLead = false;
+                renderApp();
+              }
+            });
+          }
+
+          const downloadBtn = root.querySelector('[data-role="download-pdf"]');
+          if (downloadBtn) {
+            downloadBtn.addEventListener('click', () => {
+              if (!leadSubmitted) return;
+              generatePdf(score, tier, insights);
+            });
+          }
+        }
+
+        function generatePdf(score, tier, insights) {
+          if (!window.jspdf || !window.jspdf.jsPDF) {
+            alert('PDF library failed to load. Please check your internet connection.');
+            return;
+          }
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF();
+
+          doc.setFontSize(18);
+          doc.text('Local Marketing Dominance Playbook', 10, 20);
+
+          doc.setFontSize(12);
+          doc.text(`Name: ${leadForm.name}`, 10, 32);
+          doc.text(`Business: ${leadForm.businessName}`, 10, 39);
+          doc.text(`City: ${leadForm.city}`, 10, 46);
+          doc.text(`Email: ${leadForm.email}`, 10, 53);
+          doc.text(`Phone: ${leadForm.phone}`, 10, 60);
+
+          doc.setFontSize(14);
+          doc.text(`Dominance Score: ${score}/100`, 10, 75);
+          doc.text(`Tier: ${tier}`, 10, 82);
+
+          doc.setFontSize(12);
+          let y = 96;
+          doc.text('Key insights and growth opportunities:', 10, y);
+          y += 8;
+          insights.forEach((msg) => {
+            const lines = doc.splitTextToSize('- ' + msg, 190);
+            doc.text(lines, 10, y);
+            y += lines.length * 6 + 2;
+          });
+
+          doc.save('dominance-playbook.pdf');
+        }
+
+        function renderApp() {
+          const root = document.getElementById('app-root');
+          if (!root) return;
+
+          const totalQuestions = QUESTIONS.length;
+          const answeredCount = Object.keys(answers).length;
+          const progressPct = Math.round((answeredCount / totalQuestions) * 100);
+          const { score, tier } = computeScoreAndTier();
+          const insights = computeInsights(score, tier);
+
+          if (phase === 'quiz') {
+            renderQuiz(root, { totalQuestions, answeredCount, progressPct });
+          } else {
+            renderResults(root, score, tier, insights);
+          }
+        }
+
+        document.addEventListener('DOMContentLoaded', renderApp);
+      })();
+    </script>
+  </body>
+</html>
